@@ -15,3 +15,7 @@ Your data stays on your computer in `~/.local/share/health-access/journal.json`,
 python3 health_access.py --self-test
 ```
 Press **F1** in the app for all the keys.
+
+## License
+
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the LICENSE file.
