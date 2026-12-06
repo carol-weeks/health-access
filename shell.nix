@@ -3,9 +3,9 @@
     config = { allowUnfree = true; android_sdk.accept_license = true; };
   } }:
 let
-  buildTools = "34.0.0";
+  buildTools = "37.0.0";
   android = pkgs.androidenv.composeAndroidPackages {
-    platformVersions = [ "35" ];
+    platformVersions = [ "37.2" ];
     buildToolsVersions = [ buildTools ];
     includeEmulator = false;
     includeSystemImages = false;
@@ -14,7 +14,7 @@ let
   sdk = "${android.androidsdk}/libexec/android-sdk";
 in
 pkgs.mkShell {
-  buildInputs = [ pkgs.jdk17 pkgs.gradle ];
+  buildInputs = [ pkgs.jdk17 pkgs.gradle_9 ];
   ANDROID_HOME = sdk;
   ANDROID_SDK_ROOT = sdk;
   JAVA_HOME = pkgs.jdk17.home;
