@@ -1,9 +1,2 @@
-build/
-.gradle/
-.kotlin/
-local.properties
-*.apk
-*.idsig
-*.log
-*.keystore
-*.jks
+__pycache__/
+*.pyc

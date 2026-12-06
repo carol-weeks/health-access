@@ -1,23 +1,16 @@
-# Build environment for this app on NixOS: run `nix-shell`, then `gradle assembleDebug`.
-{ pkgs ? import <nixpkgs> {
-    config = { allowUnfree = true; android_sdk.accept_license = true; };
-  } }:
-let
-  buildTools = "37.0.0";
-  android = pkgs.androidenv.composeAndroidPackages {
-    platformVersions = [ "37.2" ];
-    buildToolsVersions = [ buildTools ];
-    includeEmulator = false;
-    includeSystemImages = false;
-    includeNDK = false;
-  };
-  sdk = "${android.androidsdk}/libexec/android-sdk";
-in
+# Run:  nix-shell --run ./spell-buddy
+{ pkgs ? import <nixpkgs> {} }:
 pkgs.mkShell {
-  buildInputs = [ pkgs.jdk17 pkgs.gradle_9 ];
-  ANDROID_HOME = sdk;
-  ANDROID_SDK_ROOT = sdk;
-  JAVA_HOME = pkgs.jdk17.home;
-  # The aapt2 that Gradle downloads does not run on NixOS; use the SDK's patched one.
-  GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${sdk}/build-tools/${buildTools}/aapt2";
+  packages = [
+    (pkgs.python3.withPackages (ps: [ ps.pygobject3 ps.pyenchant ]))
+    pkgs.gtk3
+    pkgs.gobject-introspection
+    pkgs.enchant
+    pkgs.hunspellDicts.en_US
+    pkgs.hunspellDicts.en_GB-ise
+    pkgs.espeak-ng
+  ];
+  shellHook = ''
+    export DICPATH=${pkgs.hunspellDicts.en_US}/share/hunspell:${pkgs.hunspellDicts.en_GB-ise}/share/hunspell
+  '';
 }

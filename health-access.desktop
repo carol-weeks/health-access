@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Health Access
+GenericName=Health Journal
+Comment=Track mood, weight, pulse and a daily journal, with speech
+Exec=/home/carol/Projects/health-access/health-access
+Icon=emblem-favorite
+Terminal=false
+Categories=Utility;Accessibility;GTK;
+Keywords=health;mood;weight;pulse;journal;diary;blind;speech;
