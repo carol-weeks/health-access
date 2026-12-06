@@ -18,7 +18,6 @@ import csv
 import datetime as dt
 import json
 import os
-import shutil
 import subprocess
 import sys
 
@@ -27,6 +26,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+import app_voices  # noqa: E402
 
 APP_NAME = "Health Access"
 APP_ID = "local.healthaccess.HealthAccess"
@@ -122,65 +123,29 @@ Alt plus R reads the chosen day out loud."""
 # --------------------------------------------------------------------------
 
 class Speaker:
-    """Talks through Speech Dispatcher (the system Orca uses) or eSpeak NG."""
+    """Talks with the voice chosen in app_voices (Speech Dispatcher or eSpeak NG)."""
 
     def __init__(self):
         self.enabled = True
-        self.rate = 0
-        self._client = None
-        self._proc = None
-        self.method = "none"
-        try:
-            import speechd
-            self._client = speechd.SSIPClient("health-access")
-            self._client.set_priority(speechd.Priority.MESSAGE)
-            self.method = "Speech Dispatcher"
-        except Exception:
-            for prog in ("spd-say", "espeak-ng", "espeak"):
-                if shutil.which(prog):
-                    self.method = prog
-                    break
+        self.rate = 0  # -100 .. 100
+        self.method = "Speech Dispatcher or eSpeak NG"
+
+    @property
+    def available(self):
+        return True
 
     def say(self, text, interrupt=True):
-        if not self.enabled or not text or self.method == "none":
+        if not self.enabled or not text:
             return
-        text = text.lstrip("-")
-        try:
-            if self._client is not None:
-                if interrupt:
-                    self._client.cancel()
-                self._client.set_rate(int(self.rate))
-                self._client.speak(text)
-            elif self.method == "spd-say":
-                subprocess.Popen(["spd-say", "-P", "message", "-r", str(int(self.rate)), text],
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            else:
-                if interrupt:
-                    self.stop()
-                self._proc = subprocess.Popen(
-                    [self.method, "-s", str(int(175 + self.rate * 1.2)), text],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except Exception as exc:
-            print("Speech error:", exc, file=sys.stderr)
+        if interrupt:
+            self.stop()
+        app_voices.start(text, 175 + self.rate * 1.2)
 
     def stop(self):
-        try:
-            if self._client is not None:
-                self._client.cancel()
-            elif self.method == "spd-say":
-                subprocess.Popen(["spd-say", "-S"], stdout=subprocess.DEVNULL,
-                                 stderr=subprocess.DEVNULL)
-            elif self._proc and self._proc.poll() is None:
-                self._proc.terminate()
-        except Exception:
-            pass
+        app_voices.stop_all()
 
     def close(self):
-        if self._client is not None:
-            try:
-                self._client.close()
-            except Exception:
-                pass
+        self.stop()
 
 
 def orca_is_running():
@@ -1016,6 +981,8 @@ class HealthWindow(Gtk.ApplicationWindow):
         row.pack_start(mnemonic_label("Speech spee_d:", rate), False, False, 0)
         row.pack_start(rate, True, True, 0)
         box.pack_start(row, False, False, 0)
+        box.pack_start(app_voices.voice_row(get_rate=lambda: 175 + self.speaker.rate * 1.2),
+                       False, False, 0)
 
         # Custom trackers
         self.tracker_store = Gtk.ListStore(str)
